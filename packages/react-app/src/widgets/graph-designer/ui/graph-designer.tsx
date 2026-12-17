@@ -58,6 +58,7 @@ import {
   type MoveDestination,
   useGraphDesignerStore,
   useGraphDesignerStoreShallow,
+  useProjectHasSubsystems,
 } from '~features/graph-designer';
 import {withTopNode} from '~features/subsystem-browser';
 import {keyConfiguratorStoreManager} from '~features/key-configurator';
@@ -411,6 +412,11 @@ const GraphDesigner: React.FC<GraphDesignerProps> = ({
   const graphDataError = useGraphDesignerStoreShallow((s) => s.graphDataError);
   const graphDataStatus = useGraphDesignerStoreShallow(
     (s) => s.graphDataStatus,
+  );
+  // System Workflow is enabled only when the project has subsystems.
+  const hasSubsystems = useProjectHasSubsystems(
+    projectId,
+    Object.keys(graphData?.subsystems ?? {}).length,
   );
   const initializeEmptyGraphData = useGraphDesignerStoreShallow(
     (s) => s.initializeEmptyGraphData,
@@ -1467,13 +1473,14 @@ const GraphDesigner: React.FC<GraphDesignerProps> = ({
   const displayOptionsContent = useMemo(
     () => (
       <DisplayOptionsPopover
+        hasSubsystems={hasSubsystems}
         isEditable={isEditable}
         preferences={preferences}
         projectId={projectId}
         updatePreference={updatePreference}
       />
     ),
-    [isEditable, preferences, projectId, updatePreference],
+    [hasSubsystems, isEditable, preferences, projectId, updatePreference],
   );
 
   const visualizerRendering = useMemo(
